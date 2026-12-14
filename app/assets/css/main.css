@@ -1,2 +1,25 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+@theme static {
+  /* 会議室の画面でも読みやすい UD 書体。Windows に標準で入っている */
+  --font-sans: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+
+  /* 藍。タイムラインの棒と操作の色 */
+  --color-ai-50: #eef4fa;
+  --color-ai-100: #dbe7f3;
+  --color-ai-200: #bacfe6;
+  --color-ai-300: #8fb0d4;
+  --color-ai-400: #5f8bbd;
+  --color-ai-500: #3f6da3;
+  --color-ai-600: #2d5687;
+  --color-ai-700: #24456d;
+  --color-ai-800: #1d3757;
+  --color-ai-900: #172b44;
+  --color-ai-950: #0e1b2c;
+}
+
+:root {
+  --ui-primary: var(--color-ai-600);
+  --ui-radius: 0.25rem;
+}

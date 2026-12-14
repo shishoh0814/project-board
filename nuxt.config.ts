@@ -1,11 +1,13 @@
 export default defineNuxtConfig({
   modules: ["@nuxt/ui", "@nuxt/eslint"],
+  components: [{ path: "~/components", pathPrefix: false }],
   css: ["~/assets/css/main.css"],
   compatibilityDate: "2026-12-14",
   devtools: { enabled: true },
   app: { head: { htmlAttrs: { lang: "ja" }, title: "案件ボード" } },
   // 社内ネットワークで完結させるため、外部のフォント配信は使わない
-  ui: { fonts: false },
+  ui: { fonts: false, colorMode: false },
+  icon: { clientBundle: { scan: true } },
   typescript: {
     strict: true,
     tsConfig: { compilerOptions: { noUncheckedIndexedAccess: true } },

@@ -1,0 +1,48 @@
+import type { Member } from "#shared/types/board";
+
+/** サーバーとブラウザで表示がずれないよう、今日の日付は最初に一度だけ決める */
+export function useToday() {
+  return useState("today", () => todayInTokyo());
+}
+
+/** 表示中の週。URL の ?week= に持たせ、そのまま共有できるようにする */
+export function useWeek() {
+  const route = useRoute();
+  const today = useToday();
+  const currentWeek = computed(() => weekStartOf(today.value));
+  const week = computed(() => {
+    const value = route.query.week;
+    return typeof value === "string" && isValidDate(value) ? weekStartOf(value) : currentWeek.value;
+  });
+  const setWeek = (value: string) =>
+    navigateTo({ query: value === currentWeek.value ? {} : { week: value } }, { replace: true });
+  return { week, currentWeek, setWeek };
+}
+
+export function useMembers() {
+  const result = useFetch("/api/members", { key: "members", default: () => [] as Member[] });
+  const names = computed(() => new Map(result.data.value.map(({ id, name }) => [id, name])));
+  const nameOf = (id: number | null) => (id === null ? "" : (names.value.get(id) ?? "不明"));
+  return { members: result.data, refresh: result.refresh, nameOf };
+}
+
+/** 画面で選んでいる更新者 */
+export function useSession() {
+  const result = useFetch("/api/session", {
+    key: "session",
+    default: () => ({ memberId: null as number | null }),
+  });
+  const memberId = computed(() => result.data.value.memberId);
+  async function select(id: number) {
+    result.data.value = await $fetch("/api/session", { method: "PUT", body: { memberId: id } });
+  }
+  return { memberId, select, refresh: result.refresh };
+}
+
+/** API のエラーから、画面に出す文と状態コードを取り出す */
+export function readApiError(error: unknown): { status: number | undefined; message: string } {
+  const fallback = "通信に失敗しました。接続を確認して、もう一度お試しください";
+  if (typeof error !== "object" || error === null) return { status: undefined, message: fallback };
+  const { statusCode, data } = error as { statusCode?: number; data?: { message?: string } };
+  return { status: statusCode, message: data?.message ?? fallback };
+}
