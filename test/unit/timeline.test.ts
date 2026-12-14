@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  arrangeLabels,
   monthsIn,
   packLanes,
   placePeriod,
@@ -52,5 +53,21 @@ describe("タイムライン", () => {
     const b = period("2026-12-05", "2026-12-08");
     const c = period("2026-12-06", "2026-12-09");
     expect(packLanes([c, b, a])).toEqual([[a, c], [b]]);
+  });
+});
+
+describe("節目の名前の配置", () => {
+  it("近い節目は段を分け、離れていれば同じ段に置く", () => {
+    const rows = arrangeLabels([
+      { leftPercent: 40, text: "12/17 設計完了" },
+      { leftPercent: 44, text: "12/24 検収" },
+      { leftPercent: 80, text: "2/18 公開" },
+    ]).map((item) => item.row);
+    expect(rows).toEqual([0, 1, 0]);
+  });
+
+  it("右端からはみ出す名前は右ぞろえにする", () => {
+    const [item] = arrangeLabels([{ leftPercent: 82, text: `2/28 ${"長".repeat(50)}` }]);
+    expect(item?.isRight).toBe(true);
   });
 });

@@ -3,7 +3,7 @@ import { reportStatuses } from "#shared/schemas/report";
 import type { Project, WeeklyReport } from "#shared/types/board";
 
 const today = useToday();
-const { week } = useWeek();
+const { week, currentWeek } = useWeek();
 const { nameOf } = useMembers();
 const projects = useFetch("/api/projects", { key: "projects", default: () => [] as Project[] });
 const reports = useFetch("/api/reports", {
@@ -14,7 +14,6 @@ const reports = useFetch("/api/reports", {
 const range = computed(() => rangeAround(week.value));
 const rows = computed(() =>
   projects.data.value
-    .filter((project) => !project.isArchived)
     .map((project) => ({
       project,
       report: reports.data.value.find((report) => report.projectId === project.id),
@@ -22,7 +21,11 @@ const rows = computed(() =>
       team: project.assignments.filter((assignment) =>
         overlaps(assignment, { startDate: week.value, endDate: addDays(week.value, 6) }),
       ),
-    })),
+    }))
+    // アーカイブ済みの案件も、当時の報告がある過去の週には残す
+    .filter(
+      ({ project, report }) => !project.isArchived || (report && week.value < currentWeek.value),
+    ),
 );
 const counts = computed(() =>
   [...reportStatuses.toReversed(), undefined].map((status) => ({
@@ -64,7 +67,7 @@ const columns = "grid grid-cols-[17rem_6.5rem_minmax(0,1fr)_17rem] gap-x-4";
     />
 
     <div v-else class="overflow-x-auto rounded border border-default bg-default">
-      <div class="min-w-[70rem]">
+      <div class="min-w-[80rem]">
         <div :class="columns" class="border-b border-default px-4 pt-2.5 text-sm text-toned">
           <span>案件と担当者</span>
           <span>状態と進捗</span>

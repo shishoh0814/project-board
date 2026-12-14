@@ -194,7 +194,7 @@ function isOutside(item: AssignmentDraft) {
       v-if="project"
       v-model="state.isArchived"
       label="この案件をアーカイブする"
-      description="週次報告と人別の画面に出なくなります。メンバー管理の画面からいつでも戻せます。"
+      description="今週以降の週次報告と、人別の画面に出なくなります。メンバー管理の画面からいつでも戻せます。"
     />
 
     <div class="flex items-center gap-3 border-t border-default pt-4">

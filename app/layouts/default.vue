@@ -1,4 +1,5 @@
 <script setup lang="ts">
+useTodayClock();
 const { members } = useMembers();
 const { memberId, select } = useSession();
 const toast = useToast();

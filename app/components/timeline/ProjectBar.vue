@@ -10,18 +10,26 @@ const filled = computed(() =>
   progressWithinRange(props.project, props.range, props.progressPercent ?? 0),
 );
 const milestones = computed(() =>
-  props.project.milestones.flatMap((milestone) => {
-    const day = { startDate: milestone.date, endDate: milestone.date };
-    const position = placePeriod(day, props.range);
-    if (!position) return [];
-    const left = position.leftPercent + position.widthPercent / 2;
-    // 右端に近い節目は、名前がはみ出さないよう右ぞろえにする
-    const isRight = left > 88;
-    const style = isRight
-      ? { right: `calc(${100 - left}% - 7px)` }
-      : { left: `calc(${left}% - 7px)` };
-    return [{ ...milestone, isRight, style }];
-  }),
+  arrangeLabels(
+    props.project.milestones.flatMap(({ id, name, date }) => {
+      const position = placePeriod({ startDate: date, endDate: date }, props.range);
+      if (!position) return [];
+      const leftPercent = position.leftPercent + position.widthPercent / 2;
+      return [{ id, leftPercent, text: `${formatMonthDay(date)} ${name}` }];
+    }),
+  ).map((item) => ({
+    ...item,
+    labelStyle: {
+      top: `${1.875 + item.row}rem`,
+      maxWidth: `${LABEL_MAX_PX}px`,
+      ...(item.isRight
+        ? { right: `calc(${100 - item.leftPercent}% - 7px)` }
+        : { left: `calc(${item.leftPercent}% - 7px)` }),
+    },
+  })),
+);
+const height = computed(
+  () => `${2.5 + Math.max(1, ...milestones.value.map((item) => item.row + 1))}rem`,
 );
 const description = computed(() => {
   const period = `${props.project.startDate} 〜 ${props.project.endDate}`;
@@ -30,7 +38,7 @@ const description = computed(() => {
 </script>
 
 <template>
-  <div class="relative h-14">
+  <div class="relative" :style="{ height }">
     <UTooltip v-if="place" :text="description">
       <div
         class="absolute top-2 h-5 overflow-hidden bg-ai-200"
@@ -43,17 +51,18 @@ const description = computed(() => {
       </div>
     </UTooltip>
     <p v-else class="pt-2 text-sm text-muted">表示範囲外（{{ description }}）</p>
-    <div
-      v-for="milestone in milestones"
-      :key="milestone.id"
-      class="pointer-events-none absolute top-2 flex flex-col"
-      :class="milestone.isRight ? 'items-end' : 'items-start'"
-      :style="milestone.style"
-    >
-      <span class="my-[3px] size-3.5 rotate-45 border-2 border-white bg-slate-800" />
-      <span class="mt-0.5 text-xs whitespace-nowrap text-toned">
-        {{ formatMonthDay(milestone.date) }} {{ milestone.name }}
+    <template v-for="milestone in milestones" :key="milestone.id">
+      <span
+        class="pointer-events-none absolute top-[0.6875rem] size-3.5 -translate-x-1/2 rotate-45 border-2 border-white bg-slate-800"
+        :style="{ left: `${milestone.leftPercent}%` }"
+      />
+      <span
+        class="absolute truncate text-xs leading-4 text-toned"
+        :style="milestone.labelStyle"
+        :title="milestone.text"
+      >
+        {{ milestone.text }}
       </span>
-    </div>
+    </template>
   </div>
 </template>

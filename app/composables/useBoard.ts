@@ -1,8 +1,24 @@
 import type { Member } from "#shared/types/board";
 
-/** サーバーとブラウザで表示がずれないよう、今日の日付は最初に一度だけ決める */
+/** サーバーとブラウザの初回表示がずれないよう共有する。日付が変わったら useTodayClock が更新する */
 export function useToday() {
   return useState("today", () => todayInTokyo());
+}
+
+/** 画面を開いたまま日をまたいでも「今日」「今週」が古くならないようにする。レイアウトで一度だけ呼ぶ */
+export function useTodayClock() {
+  const today = useToday();
+  let timer: ReturnType<typeof setInterval> | undefined;
+  onMounted(() => {
+    const update = () => {
+      today.value = todayInTokyo();
+    };
+    update();
+    timer = setInterval(update, 30_000);
+  });
+  onBeforeUnmount(() => {
+    clearInterval(timer);
+  });
 }
 
 /** 表示中の週。URL の ?week= に持たせ、そのまま共有できるようにする */

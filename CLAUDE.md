@@ -10,7 +10,7 @@
 - `pnpm test:api`：API テスト。`server/` か `shared/` を変えたら実行する
 - `pnpm test:e2e`：ブラウザでの画面テスト
 - `pnpm db:generate`：`server/db/schema.ts` を変えた後にマイグレーションを作る
-- `pnpm db:seed`：見本データを入れる（既存の開発用データは消える）
+- `pnpm db:seed`：見本データを入れる（既存の開発用データは消える。開発サーバーを止めてから実行する）
 
 ## 完了の条件
 

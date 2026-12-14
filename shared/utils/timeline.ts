@@ -66,3 +66,27 @@ export function packLanes<T extends Period>(items: T[]): T[][] {
   }
   return lanes;
 }
+
+/** 節目の名前の最大幅。これより長い名前は省略して表示する */
+export const LABEL_MAX_PX = 160;
+/** 最も狭い画面でのタイムラインの幅。ここで重ならなければ、広い画面でも重ならない */
+const TRACK_MIN_PX = 540;
+
+/** 節目の名前が重ならないよう、段と文字ぞろえを決める */
+export function arrangeLabels<T extends { leftPercent: number; text: string }>(items: T[]) {
+  const rowEnds: number[] = [];
+  return items
+    .toSorted((a, b) => a.leftPercent - b.leftPercent)
+    .map((item) => {
+      // 12px の文字での概算。日本語は全角、英数字は半角として数える
+      const fullWidth = Array.from(item.text).reduce((sum, char) => sum + (char > "ÿ" ? 12 : 8), 0);
+      const width = Math.min(LABEL_MAX_PX, fullWidth) + 8;
+      const anchor = (item.leftPercent / 100) * TRACK_MIN_PX;
+      const isRight = anchor + width > TRACK_MIN_PX;
+      const start = isRight ? anchor - width : anchor;
+      const free = rowEnds.findIndex((end) => end <= start);
+      const row = free === -1 ? rowEnds.length : free;
+      rowEnds[row] = start + width;
+      return { ...item, isRight, row };
+    });
+}

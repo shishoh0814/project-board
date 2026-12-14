@@ -48,3 +48,8 @@ describe("案件の入力検証", () => {
     ).toBe("http://redmine.local/projects/a");
   });
 });
+
+it("人を選んでいないときは日本語で伝える", () => {
+  const result = projectInputSchema.safeParse({ ...valid, ownerId: undefined });
+  expect(result.error?.issues[0]?.message).toBe("選んでください");
+});
