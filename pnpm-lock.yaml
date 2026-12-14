@@ -63,6 +63,9 @@ importers:
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
+      jiti:
+        specifier: 2.7.0
+        version: 2.7.0
       lefthook:
         specifier: 2.3.2
         version: 2.3.2

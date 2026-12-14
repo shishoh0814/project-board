@@ -20,6 +20,11 @@ export default defineNuxtConfig({
       ],
     },
   },
+  runtimeConfig: {
+    // 本番では NUXT_DB_PATH と NUXT_MIGRATIONS_DIR で上書きする
+    dbPath: ".data/board.db",
+    migrationsDir: "server/db/migrations",
+  },
   eslint: {
     config: {
       // 型情報を使うルールを有効にする。整形は Oxfmt に任せる

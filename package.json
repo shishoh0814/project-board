@@ -16,7 +16,9 @@
     "test": "vitest run --project unit --project nuxt",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "test:api": "vitest run --project api",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "jiti scripts/seed.ts"
   },
   "dependencies": {
     "@nuxt/ui": "4.13.2",
@@ -38,6 +40,7 @@
     "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
     "happy-dom": "21.0.4",
+    "jiti": "2.7.0",
     "lefthook": "2.3.2",
     "oxfmt": "0.82.0",
     "typescript": "6.0.3",
