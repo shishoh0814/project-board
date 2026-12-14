@@ -1,0 +1,15 @@
+node_modules/
+.nuxt/
+.output/
+dist/
+.data/
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.claude/settings.local.json
+CLAUDE.local.md
+*.log

@@ -1,0 +1,11 @@
+# Windows の長いパス制限を避けるため、node_modules を浅く保つ
+nodeLinker: hoisted
+savePrefix: ""
+# インストール時スクリプトの実行を許可するパッケージ
+allowBuilds:
+  esbuild: true
+  vue-demi: true
+  lefthook: true
+# drizzle-kit の古い間接依存。深い階層に置かれると Windows で実行できないため、上位と同じ版にそろえる
+overrides:
+  "@esbuild-kit/core-utils>esbuild": 0.28.2

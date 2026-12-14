@@ -1,0 +1,10 @@
+# コミット時の検査。人が編集した場合も対象になる
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: "*.{ts,mts,js,mjs,vue,css,json,md,yml,yaml}"
+      run: pnpm exec oxfmt --check --no-error-on-unmatched-pattern {staged_files}
+    - name: lint
+      glob: "*.{ts,mts,js,mjs,vue}"
+      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}

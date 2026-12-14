@@ -1,0 +1,50 @@
+{
+  "name": "project-board",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run --project unit --project nuxt",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "test:api": "vitest run --project api",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@nuxt/ui": "4.13.2",
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.4",
+    "nuxt": "4.7.1",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47",
+    "vue-router": "5.7.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "1.17.0",
+    "@nuxt/test-utils": "4.5.0",
+    "@playwright/test": "1.66.0",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "^26.6.12",
+    "@vue/test-utils": "2.6.0",
+    "drizzle-kit": "0.31.11",
+    "eslint": "10.17.0",
+    "happy-dom": "21.0.4",
+    "lefthook": "2.3.2",
+    "oxfmt": "0.82.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.1"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}
