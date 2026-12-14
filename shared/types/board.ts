@@ -49,3 +49,10 @@ export interface WeeklyReport {
   updatedAt: string;
   updatedBy: number | null;
 }
+
+export interface WeeklyReports {
+  week: string;
+  reports: WeeklyReport[];
+  /** 案件ごとの、この週より前で最も新しい報告 */
+  previous: WeeklyReport[];
+}

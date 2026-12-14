@@ -21,5 +21,7 @@
 
 :root {
   --ui-primary: var(--color-ai-600);
+  /* 標準の黄色は白い文字が読みにくいので、状態の「注意」と同じ濃さにする */
+  --ui-warning: var(--color-amber-700);
   --ui-radius: 0.25rem;
 }

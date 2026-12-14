@@ -1,11 +1,9 @@
-import { eq } from "drizzle-orm";
-
 import { weekQuerySchema } from "#shared/schemas/report";
-import type { WeeklyReport } from "#shared/types/board";
+import type { WeeklyReports } from "#shared/types/board";
 
-import { weeklyReports } from "../../db/schema";
+import { listReports } from "../../db/reports";
 
-export default defineEventHandler((event): WeeklyReport[] => {
+export default defineEventHandler((event): WeeklyReports => {
   const { week } = readQueryInput(event, weekQuerySchema);
-  return useDatabase().select().from(weeklyReports).where(eq(weeklyReports.weekStart, week)).all();
+  return listReports(useDatabase(), week);
 });

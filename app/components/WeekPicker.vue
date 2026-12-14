@@ -1,4 +1,6 @@
 <script setup lang="ts">
+/** max を渡すと、その週より先へは進めない */
+const props = defineProps<{ max?: string }>();
 const { week, currentWeek, setWeek } = useWeek();
 </script>
 
@@ -19,6 +21,7 @@ const { week, currentWeek, setWeek } = useWeek();
       color="neutral"
       variant="ghost"
       aria-label="次の週"
+      :disabled="props.max !== undefined && week >= props.max"
       @click="setWeek(addDays(week, 7))"
     />
     <UButton v-if="week !== currentWeek" variant="soft" @click="setWeek(currentWeek)">

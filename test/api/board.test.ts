@@ -5,7 +5,8 @@ import { join, resolve } from "node:path";
 import { fetch, setup, url } from "@nuxt/test-utils/e2e";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { Member, Project } from "../../shared/types/board";
+import type { Member, Project, WeeklyReports } from "../../shared/types/board";
+import { addDays, todayInTokyo, weekStartOf } from "../../shared/utils/date";
 
 const dbPath = join(mkdtempSync(join(tmpdir(), "board-test-")), "board.db");
 
@@ -120,7 +121,79 @@ describe("案件ボード API", async () => {
   });
 
   it("週次報告は月曜日の日付だけで取得できる", async () => {
-    expect((await call("GET", "/api/reports?week=2026-12-14")).body).toEqual([]);
+    expect((await call("GET", "/api/reports?week=2026-12-14")).body).toEqual({
+      week: "2026-12-14",
+      reports: [],
+      previous: [],
+    });
     expect((await call("GET", "/api/reports?week=2026-12-15")).status).toBe(422);
+  });
+
+  describe("週次報告の保存", () => {
+    const week = weekStartOf(todayInTokyo());
+    const input = (projectId: number, weekStart = week) => ({
+      projectId,
+      weekStart,
+      status: "on_track",
+      progressPercent: 30,
+      comment: "順調です",
+      version: null as number | null,
+    });
+    const put = (body: unknown, headers = cookie) => call("PUT", "/api/reports", body, headers);
+    const list = async (weekStart: string) =>
+      (await call("GET", `/api/reports?week=${weekStart}`)).body as WeeklyReports;
+    const addProject = async () =>
+      ((await call("POST", "/api/projects", projectInput(), cookie)).body as Project).id;
+
+    it("新しく保存し、続けて直せる", async () => {
+      const id = await addProject();
+      const created = await put(input(id));
+      expect(created.status).toBe(200);
+      expect(created.body).toMatchObject({ version: 1, updatedBy: editor.id });
+      const updated = await put({ ...input(id), progressPercent: 45, version: 1 });
+      expect(updated.body).toMatchObject({ version: 2, progressPercent: 45 });
+      expect((await list(week)).reports.filter((item) => item.projectId === id)).toHaveLength(1);
+    });
+
+    it("同じ週に2人が保存すると、後の人は 409 になり先の内容が残る", async () => {
+      const id = await addProject();
+      expect((await put({ ...input(id), comment: "先" })).status).toBe(200);
+      expect((await put({ ...input(id), comment: "後" })).status).toBe(409);
+      expect((await put({ ...input(id), comment: "先の直し", version: 1 })).status).toBe(200);
+      expect((await put({ ...input(id), comment: "後の直し", version: 1 })).status).toBe(409);
+      const saved = (await list(week)).reports.find((item) => item.projectId === id);
+      expect(saved).toMatchObject({ comment: "先の直し", version: 2 });
+    });
+
+    it("前週の報告がなくても、直近の報告を返す", async () => {
+      const id = await addProject();
+      await put({ ...input(id, addDays(week, -28)), comment: "古い" });
+      await put({ ...input(id, addDays(week, -21)), comment: "直近" });
+      await put({ ...input(id), comment: "今週" });
+      const previous = (await list(week)).previous.filter((item) => item.projectId === id);
+      expect(previous).toMatchObject([{ comment: "直近", weekStart: addDays(week, -21) }]);
+    });
+
+    it("過去の週の報告を後から直しても、今週の報告は変わらない", async () => {
+      const id = await addProject();
+      const lastWeek = addDays(week, -7);
+      await put({ ...input(id, lastWeek), comment: "先週" });
+      await put({ ...input(id), comment: "今週" });
+      const fixed = await put({ ...input(id, lastWeek), comment: "先週の訂正", version: 1 });
+      expect(fixed.body).toMatchObject({ comment: "先週の訂正", version: 2 });
+      const current = (await list(week)).reports.find((item) => item.projectId === id);
+      expect(current).toMatchObject({ comment: "今週", version: 1 });
+    });
+
+    it("名前の未選択、先の週、範囲外の値、ない案件を拒否する", async () => {
+      const id = await addProject();
+      expect((await put(input(id), {})).status).toBe(403);
+      expect((await put(input(id, addDays(week, 7)))).status).toBe(422);
+      expect((await put(input(id, addDays(week, 1)))).status).toBe(422);
+      expect((await put({ ...input(id), progressPercent: 101 })).status).toBe(422);
+      expect((await put({ ...input(id), status: undefined })).status).toBe(422);
+      expect((await put({ ...input(id), comment: "あ".repeat(501) })).status).toBe(422);
+      expect((await put(input(9999))).status).toBe(404);
+    });
   });
 });

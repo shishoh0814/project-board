@@ -6,6 +6,7 @@ const toast = useToast();
 
 const links = [
   { label: "週次報告", to: "/" },
+  { label: "週次更新", to: "/update" },
   { label: "人別", to: "/members" },
   { label: "メンバー管理", to: "/settings" },
 ];

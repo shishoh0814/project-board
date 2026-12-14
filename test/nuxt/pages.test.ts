@@ -55,9 +55,14 @@ registerEndpoint("/api/projects", () => [
   project(2, "案件B"),
   project(3, "終わった案件", true),
 ]);
-registerEndpoint("/api/reports", (event) =>
-  reports.filter((item) => item.weekStart === getQuery(event).week),
-);
+registerEndpoint("/api/reports", (event) => {
+  const { week } = getQuery<{ week: string }>(event);
+  return {
+    week,
+    reports: reports.filter((item) => item.weekStart === week),
+    previous: reports.filter((item) => item.weekStart < week),
+  };
+});
 
 async function textOf(route: string, expected: string) {
   const app = await mountSuspended(App, { route });
@@ -86,4 +91,28 @@ describe("週次報告", () => {
 it("人別の画面で合計100%の超過を知らせる", async () => {
   const text = await textOf("/members", "120%");
   expect(text).toContain("超過");
+});
+
+describe("週次更新", () => {
+  it("主担当の案件だけを出し、前回のコメントは横に表示するだけにする", async () => {
+    const text = await textOf("/update", "案件A");
+    expect(text).toContain("前回の報告（12/7 の週）");
+    expect(text).toContain("先週の状況");
+    expect(text).toContain("2件中 1件 更新済み");
+    expect(text).not.toContain("終わった案件");
+  });
+
+  it("一度も報告がない案件は、状態を未選択、進捗率を0にする", async () => {
+    const app = await mountSuspended(App, { route: "/update" });
+    await expect.poll(() => app.text()).toContain("案件B");
+    const card = app.get('[aria-label="案件B"]');
+    expect(card.get<HTMLInputElement>('input[type="number"]').element.value).toBe("0");
+    expect(card.findAll('[role="radio"]')).toHaveLength(3);
+    expect(card.findAll('[role="radio"][aria-checked="true"]')).toHaveLength(0);
+  });
+
+  it("先の週は入力欄を出さない", async () => {
+    const text = await textOf("/update?week=2026-12-21", "先の週はまだ更新できません");
+    expect(text).not.toContain("案件A");
+  });
 });

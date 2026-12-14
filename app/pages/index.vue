@@ -1,31 +1,25 @@
 <script setup lang="ts">
 import { reportStatuses } from "#shared/schemas/report";
-import type { Project, WeeklyReport } from "#shared/types/board";
+import type { Project, WeeklyReports } from "#shared/types/board";
 
 const today = useToday();
 const { week, currentWeek } = useWeek();
 const { nameOf } = useMembers();
 const projects = useFetch("/api/projects", { key: "projects", default: () => [] as Project[] });
-const reports = useFetch("/api/reports", {
-  query: { week },
-  default: () => [] as WeeklyReport[],
-});
+const reports = useFetch<WeeklyReports>("/api/reports", { query: { week } });
 
 const range = computed(() => rangeAround(week.value));
 const rows = computed(() =>
   projects.data.value
     .map((project) => ({
       project,
-      report: reports.data.value.find((report) => report.projectId === project.id),
+      report: reports.data.value?.reports.find((report) => report.projectId === project.id),
       // 選んだ週に入っている人だけを表示する
       team: project.assignments.filter((assignment) =>
         overlaps(assignment, { startDate: week.value, endDate: addDays(week.value, 6) }),
       ),
     }))
-    // アーカイブ済みの案件も、当時の報告がある過去の週には残す
-    .filter(
-      ({ project, report }) => !project.isArchived || (report && week.value < currentWeek.value),
-    ),
+    .filter(({ project, report }) => isShownInWeek(project, report, week.value, currentWeek.value)),
 );
 const counts = computed(() =>
   [...reportStatuses.toReversed(), undefined].map((status) => ({
@@ -33,8 +27,11 @@ const counts = computed(() =>
     count: rows.value.filter((row) => row.report?.status === status).length,
   })),
 );
+// 週を切り替えた直後は前の週のデータが残っているので、週が一致するまで表示しない
 const isLoading = computed(
-  () => projects.status.value === "pending" && projects.data.value.length === 0,
+  () =>
+    reports.data.value?.week !== week.value ||
+    (projects.status.value === "pending" && projects.data.value.length === 0),
 );
 const failed = computed(() => projects.error.value ?? reports.error.value);
 const retry = () => Promise.all([projects.refresh(), reports.refresh()]);
@@ -46,7 +43,7 @@ const columns = "grid grid-cols-[17rem_6.5rem_minmax(0,1fr)_17rem] gap-x-4";
     <div class="mb-4 flex flex-wrap items-center gap-x-8 gap-y-2">
       <h1 class="text-2xl font-bold">週次報告</h1>
       <WeekPicker />
-      <ul class="ml-auto flex gap-6" aria-label="状態ごとの件数">
+      <ul v-if="!isLoading" class="ml-auto flex gap-6" aria-label="状態ごとの件数">
         <li v-for="item in counts" :key="item.status ?? 'none'" class="flex items-center gap-2">
           <StatusLabel :status="item.status" />
           <span class="text-xl font-bold tabular-nums">{{ item.count }}</span>

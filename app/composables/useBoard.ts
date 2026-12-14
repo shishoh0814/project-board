@@ -55,6 +55,15 @@ export function useSession() {
   return { memberId, select, refresh: result.refresh };
 }
 
+/** 更新日時を日本時間の短い形で表示する */
+export function formatDateTime(value: string) {
+  return new Date(value).toLocaleString("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
+
 /** API のエラーから、画面に出す文と状態コードを取り出す */
 export function readApiError(error: unknown): { status: number | undefined; message: string } {
   const fallback = "通信に失敗しました。接続を確認して、もう一度お試しください";

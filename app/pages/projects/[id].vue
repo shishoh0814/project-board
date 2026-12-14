@@ -13,15 +13,6 @@ const saving = ref(false);
 const hasConflict = ref(false);
 useLeaveGuard(() => Boolean(form.value?.isDirty));
 
-const updatedAt = computed(() =>
-  project.value
-    ? new Date(project.value.updatedAt).toLocaleString("ja-JP", {
-        timeZone: "Asia/Tokyo",
-        dateStyle: "short",
-        timeStyle: "short",
-      })
-    : "",
-);
 const links = computed(() =>
   [
     { label: "Redmine を開く", url: project.value?.redmineUrl },
@@ -59,7 +50,9 @@ async function reload() {
       <div class="mb-5">
         <h1 class="text-2xl font-bold">{{ project.name }}</h1>
         <p class="mt-1 flex flex-wrap gap-x-5 text-sm text-toned">
-          <span>最終更新 {{ updatedAt }} {{ nameOf(project.updatedBy) }}</span>
+          <span
+            >最終更新 {{ formatDateTime(project.updatedAt) }} {{ nameOf(project.updatedBy) }}</span
+          >
           <ULink
             v-for="link in links"
             :key="link.label"
