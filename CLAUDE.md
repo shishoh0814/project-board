@@ -14,6 +14,7 @@
 - `pnpm db:backup`：開発用の DB を今すぐバックアップする
 - `pnpm db:restore <ファイル>`：開発用の DB を復元する（開発サーバーを止めてから実行する）
 - 社内サーバーでの起動・更新・復元の手順は `docs/operations.md`。配置は `/release` で行う
+- GitHub（`shishoh0814/project-board`、非公開）に push すると、`.github/workflows/ci.yml` が上の検査・API テスト・画面テスト・Docker のビルドを行う。結果は `gh run list` で見る
 
 ## 完了の条件
 

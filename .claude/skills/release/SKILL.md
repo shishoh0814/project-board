@@ -17,6 +17,7 @@ argument-hint: "[配置する版の説明]"
 - `git status` で、コミットしていない変更がないこと
 - `pnpm check`、`pnpm test:api`、`pnpm test:e2e` がすべて通ること
 - `docker compose build` が通ること
+- 配置する版の GitHub Actions（CI）が成功していること。`gh run list --commit <コミット>` で確かめる。push 前の版なら、push した後に確かめる
 
 1つでも満たさなければ、配置せずに理由を伝える。
 
