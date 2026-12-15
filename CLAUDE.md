@@ -11,6 +11,9 @@
 - `pnpm test:e2e`：ブラウザでの画面テスト
 - `pnpm db:generate`：`server/db/schema.ts` を変えた後にマイグレーションを作る
 - `pnpm db:seed`：見本データを入れる（既存の開発用データは消える。開発サーバーを止めてから実行する）
+- `pnpm db:backup`：開発用の DB を今すぐバックアップする
+- `pnpm db:restore <ファイル>`：開発用の DB を復元する（開発サーバーを止めてから実行する）
+- 社内サーバーでの起動・更新・復元の手順は `docs/operations.md`。配置は `/release` で行う
 
 ## 完了の条件
 

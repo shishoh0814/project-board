@@ -1,0 +1,16 @@
+# 使い方は docs/operations.md を参照
+services:
+  app:
+    build: .
+    image: project-board:latest
+    restart: unless-stopped
+    ports:
+      # 社内ネットワークからだけ届くよう、サーバー側のファイアウォールで制限する
+      - "${BOARD_PORT:-3000}:3000"
+    volumes:
+      - board-data:/data
+      # DB と別の場所に置けるよう、サーバーのフォルダを割り当てる
+      - "${BOARD_BACKUP_DIR:-./backups}:/backups"
+
+volumes:
+  board-data:

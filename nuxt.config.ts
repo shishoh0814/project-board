@@ -23,9 +23,16 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
-    // 本番では NUXT_DB_PATH と NUXT_MIGRATIONS_DIR で上書きする
+    // 本番では NUXT_DB_PATH、NUXT_MIGRATIONS_DIR、NUXT_BACKUP_DIR で上書きする
     dbPath: ".data/board.db",
     migrationsDir: "server/db/migrations",
+    // 空なら DB と同じフォルダの backups
+    backupDir: "",
+  },
+  nitro: {
+    experimental: { tasks: true },
+    // 時刻はサーバーの時間帯で決まる。コンテナでは TZ=Asia/Tokyo にしている
+    scheduledTasks: { "0 3 * * *": ["db:backup"] },
   },
   eslint: {
     config: {

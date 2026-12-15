@@ -13,3 +13,4 @@ playwright-report/
 .claude/settings.local.json
 CLAUDE.local.md
 *.log
+backups/

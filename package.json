@@ -18,7 +18,9 @@
     "test:api": "vitest run --project api",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:seed": "jiti scripts/seed.ts"
+    "db:seed": "jiti scripts/seed.ts",
+    "db:backup": "jiti scripts/backup.ts",
+    "db:restore": "jiti scripts/restore.ts"
   },
   "dependencies": {
     "@nuxt/ui": "4.13.2",
