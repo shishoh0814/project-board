@@ -48,30 +48,26 @@ flowchart TB
 人だけで開発する場合も、ここに書いた決まりはそのまま当てはまります。
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph always["いつも読み込む"]
-        direction LR
-        claude["CLAUDE.md<br/>コマンド・用語・完了の条件"]
+        claude["CLAUDE.md<br/>コマンド・用語"]
         spec["SPEC.md<br/>仕様の正"]
     end
-    subgraph when["関係するファイルを触るときだけ読み込む"]
-        direction LR
+    subgraph scoped["触るときだけ読み込む"]
         rs["rules/server.md<br/>サーバーの決まり"]
         ru["rules/ui.md<br/>画面の決まり"]
     end
-    subgraph auto["自動で動く（フック）"]
-        direction LR
-        h1["保護<br/>.env・DB・マイグレーションの編集を止める"]
-        h2["整形<br/>編集したファイルをすぐ整える"]
-        h3["確認<br/>終える前に Lint と型を確かめる"]
+    subgraph hooks["自動で動く（フック）"]
+        h1["保護<br/>大事なファイルを守る"]
+        h2["整形<br/>編集直後に整える"]
+        h3["確認<br/>終える前に検査"]
     end
-    subgraph call["呼んで使う"]
-        direction LR
+    subgraph invoke["呼んで使う"]
         sk["スキル<br/>/add-feature・/release"]
         ag["エージェント<br/>spec-reviewer"]
         mcp["MCP<br/>Nuxt 公式資料"]
     end
-    always ~~~ when ~~~ auto ~~~ call
+    always ~~~ scoped ~~~ hooks ~~~ invoke
 ```
 
 | 種類         | ファイル                                                                | 役割                                                                               |

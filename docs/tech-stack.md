@@ -6,21 +6,18 @@
 ## 全体の地図
 
 ```mermaid
-flowchart TB
-    subgraph run["動かすための技術"]
-        direction LR
-        nuxt["Nuxt 4 + Nuxt UI 4<br/>画面とサーバー"]
+flowchart LR
+    subgraph run["動かす"]
+        nuxt["Nuxt 4 + Nuxt UI<br/>画面とサーバー"]
         zod["Zod<br/>入力の決まり"]
-        db["Drizzle ORM + SQLite<br/>データの保存"]
+        db["Drizzle + SQLite<br/>データの保存"]
     end
-    subgraph quality["品質を保つための技術"]
-        direction LR
-        lint["TypeScript・ESLint・Oxfmt<br/>型・書き方・見た目"]
-        test["Vitest・Playwright<br/>自動テスト"]
+    subgraph quality["品質を保つ"]
+        lint["TypeScript<br/>ESLint・Oxfmt"]
+        test["Vitest<br/>Playwright"]
         hook["Lefthook<br/>コミット前の検査"]
     end
-    subgraph ship["届けるための技術"]
-        direction LR
+    subgraph ship["届ける"]
         gha["GitHub Actions<br/>push のたびに検査"]
         docker["Docker<br/>サーバーで動かす"]
     end
@@ -78,10 +75,10 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    g1["1. 編集の直後（Claude Code）<br/>そのファイルを整形・Lint で自動修正"]
-    g2["2. 作業を終える前（Claude Code）<br/>Lint と型を確認。失敗なら続けて直させる"]
-    g3["3. コミットするとき（Lefthook）<br/>変更したファイルの整形と Lint"]
-    g4["4. push のあと（GitHub Actions）<br/>全部の検査・API テスト・画面テスト・Docker のビルド"]
+    g1["1. 編集の直後<br/>整形と Lint の自動修正"]
+    g2["2. 作業を終える前<br/>Lint と型の確認"]
+    g3["3. コミットするとき<br/>変更したファイルの<br/>整形と Lint"]
+    g4["4. push のあと<br/>全部の検査とテスト<br/>Docker のビルド"]
     ok["配置できる版"]
     g1 --> g2 --> g3 --> g4 --> ok
 ```
