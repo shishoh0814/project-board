@@ -33,9 +33,8 @@ pnpm dev       # http://localhost:3000
 ## 変更の進め方
 
 ```mermaid
-flowchart LR
-    a["1. SPEC.md を直す"] --> b["2. DB・API・画面を直す"] --> c["3. テストを足す"] --> d["4. pnpm check<br/>と各テスト"] --> e["5. ブラウザで<br/>見た目を確かめる"] --> f["6. コミット・push"]
-    f --> g["GitHub Actions<br/>が自動で検査"]
+flowchart TB
+    a["1. SPEC.md を直す"] --> b["2. DB・API・画面を直す<br/>テストを足す"] --> c["3. pnpm check と各テスト<br/>ブラウザで見た目を確かめる"] --> d["4. コミット・push"] --> e["GitHub Actions が自動で検査"]
 ```
 
 - **仕様の正は [SPEC.md](../SPEC.md)** です。仕様を変えるときは、先に SPEC.md を直してから実装します
@@ -49,26 +48,30 @@ flowchart LR
 人だけで開発する場合も、ここに書いた決まりはそのまま当てはまります。
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph always["いつも読み込む"]
+        direction LR
         claude["CLAUDE.md<br/>コマンド・用語・完了の条件"]
         spec["SPEC.md<br/>仕様の正"]
     end
-    subgraph when["関係するファイルを触るときだけ"]
+    subgraph when["関係するファイルを触るときだけ読み込む"]
+        direction LR
         rs["rules/server.md<br/>サーバーの決まり"]
         ru["rules/ui.md<br/>画面の決まり"]
     end
     subgraph auto["自動で動く（フック）"]
-        h1["保護：.env・DB・マイグレーションの<br/>編集を止める"]
-        h2["整形：編集したファイルを<br/>すぐ整える"]
-        h3["確認：終える前に<br/>Lint と型を確かめる"]
+        direction LR
+        h1["保護<br/>.env・DB・マイグレーションの編集を止める"]
+        h2["整形<br/>編集したファイルをすぐ整える"]
+        h3["確認<br/>終える前に Lint と型を確かめる"]
     end
     subgraph call["呼んで使う"]
-        sk1["/add-feature<br/>機能追加の手順"]
-        sk2["/release<br/>配置の手順（人が呼んだときだけ）"]
-        ag["spec-reviewer<br/>仕様との照合（読み取り専用）"]
-        mcp["Nuxt 公式 MCP<br/>最新の公式資料"]
+        direction LR
+        sk["スキル<br/>/add-feature・/release"]
+        ag["エージェント<br/>spec-reviewer"]
+        mcp["MCP<br/>Nuxt 公式資料"]
     end
+    always ~~~ when ~~~ auto ~~~ call
 ```
 
 | 種類         | ファイル                                                                | 役割                                                                               |

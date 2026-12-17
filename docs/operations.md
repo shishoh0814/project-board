@@ -33,21 +33,13 @@
 
 ```mermaid
 flowchart TB
+    users["社内のパソコン"] --> fw
     subgraph server["社内サーバー"]
-        fw["ファイアウォール<br/>社内からの接続だけ通す"]
-        subgraph repo["リポジトリのフォルダ"]
-            compose["compose.yaml<br/>.env（任意）"]
-            bk[("backups/<br/>または BOARD_BACKUP_DIR")]
-        end
-        subgraph docker["Docker"]
-            app["コンテナ app<br/>案件ボード（ポート 3000）"]
-            vol[("ボリューム board-data<br/>/data/board.db")]
-        end
+        fw["ファイアウォール<br/>社内からの接続だけ通す"] --> app["コンテナ app<br/>案件ボード（ポート 3000）"]
+        app --> vol[("DB 本体<br/>ボリューム board-data")]
+        app --> bk[("バックアップ<br/>backups/")]
     end
-    users["社内のパソコン"] --> fw --> app
-    app --> vol
-    app -->|"/backups"| bk
-    bk -.->|"別のディスクか別のサーバーにも置く"| other[("別の保存先")]
+    bk -.->|"別のディスクか<br/>別のサーバーにも置く"| other[("別の保存先")]
 ```
 
 | 置き場所                   | 中身                        | 消えるとき                                              |

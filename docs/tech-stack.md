@@ -9,31 +9,22 @@
 flowchart TB
     subgraph run["動かすための技術"]
         direction LR
-        nuxt["Nuxt 4<br/>画面とサーバーの土台"]
-        ui["Nuxt UI 4<br/>ボタン・表などの部品"]
+        nuxt["Nuxt 4 + Nuxt UI 4<br/>画面とサーバー"]
         zod["Zod<br/>入力の決まり"]
-        drizzle["Drizzle ORM<br/>DB の読み書き"]
-        sqlite["SQLite<br/>DB（1つのファイル）"]
-        nuxt --- ui
-        nuxt --- zod
-        nuxt --- drizzle --- sqlite
-    end
-    subgraph ship["届けるための技術"]
-        direction LR
-        docker["Docker<br/>アプリを箱に詰めて動かす"]
-        gha["GitHub Actions<br/>push のたびに自動で検査"]
+        db["Drizzle ORM + SQLite<br/>データの保存"]
     end
     subgraph quality["品質を保つための技術"]
         direction LR
-        ts["TypeScript<br/>型で誤りを見つける"]
-        eslint["ESLint<br/>書き方の誤りを見つける"]
-        oxfmt["Oxfmt<br/>見た目を自動でそろえる"]
-        vitest["Vitest<br/>部品のテスト"]
-        pw["Playwright<br/>ブラウザでのテスト"]
-        lefthook["Lefthook<br/>コミット前の検査"]
+        lint["TypeScript・ESLint・Oxfmt<br/>型・書き方・見た目"]
+        test["Vitest・Playwright<br/>自動テスト"]
+        hook["Lefthook<br/>コミット前の検査"]
     end
-    run --> ship
-    quality --> ship
+    subgraph ship["届けるための技術"]
+        direction LR
+        gha["GitHub Actions<br/>push のたびに検査"]
+        docker["Docker<br/>サーバーで動かす"]
+    end
+    run --> quality --> ship
 ```
 
 ## 動かすための技術
@@ -86,12 +77,13 @@ flowchart TB
 同じ検査を、作業の段階ごとに何度もかけています。早い段階で見つかるほど、直すのが楽だからです。
 
 ```mermaid
-flowchart LR
-    e["ファイルを編集<br/>（Claude Code）"] -->|"すぐに"| h1["編集したファイルを<br/>整形・Lint で自動修正"]
-    h1 --> s["作業を終える前<br/>（Claude Code）"]
-    s -->|"Lint と型の確認<br/>失敗なら作業を続けさせる"| c["コミット<br/>（Lefthook）"]
-    c -->|"変更したファイルの<br/>整形と Lint"| p["GitHub に push<br/>（GitHub Actions）"]
-    p -->|"全部の検査・API テスト<br/>画面テスト・Docker のビルド"| ok["配置できる版"]
+flowchart TB
+    g1["1. 編集の直後（Claude Code）<br/>そのファイルを整形・Lint で自動修正"]
+    g2["2. 作業を終える前（Claude Code）<br/>Lint と型を確認。失敗なら続けて直させる"]
+    g3["3. コミットするとき（Lefthook）<br/>変更したファイルの整形と Lint"]
+    g4["4. push のあと（GitHub Actions）<br/>全部の検査・API テスト・画面テスト・Docker のビルド"]
+    ok["配置できる版"]
+    g1 --> g2 --> g3 --> g4 --> ok
 ```
 
 | 関門                       | いつ                             | 何をするか                                                  |
