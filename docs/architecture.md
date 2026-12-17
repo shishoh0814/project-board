@@ -39,28 +39,21 @@ flowchart LR
 画面と API は、**同じ入力の決まり（どの項目が必須か、何文字までか）を共有** しているので、画面では通ったのにサーバーで弾かれる、という食い違いが起きません。
 
 ```mermaid
-flowchart LR
-    subgraph app_dir["app/ 画面（ブラウザで動く）"]
-        direction TB
-        pages["ページ<br/>週次報告・週次更新・人別<br/>案件の編集・メンバー管理"]
-        comps["部品<br/>期間バー・週の切り替え<br/>報告の入力欄"]
-        pages --> comps
+flowchart TB
+    pages["画面（app/）<br/>週次報告・週次更新・人別<br/>案件の編集・メンバー管理"]
+    subgraph server_dir["サーバー（server/）"]
+        mw["1. 入口の確認<br/>他サイトからの書き込みを拒否"]
+        api["2. API<br/>選んだ名前と入力を確かめる"]
+        dbl["3. DB の読み書き（Drizzle）"]
+        task["定期作業<br/>毎日 3時のバックアップ"]
     end
-    subgraph server_dir["server/ サーバー"]
-        direction TB
-        mw["1. 入口の確認<br/>他サイトからの<br/>書き込みを拒否"]
-        api["2. API<br/>名前と入力を確かめる"]
-        dbl["3. DB の読み書き<br/>（Drizzle）"]
-        task["定期作業<br/>毎日のバックアップ"]
-        mw --> api --> dbl
-    end
+    shared_dir["共通の決まり（shared/）<br/>入力の決まり（Zod）<br/>週・期間・稼働率の計算"]
     sqlite[("SQLite<br/>board.db")]
-    shared_dir["shared/ 共通の決まり<br/>入力の決まり（Zod）<br/>週・期間・稼働率の計算"]
 
-    app_dir -->|"保存・読み込みの依頼"| mw
-    dbl --> sqlite
+    pages -->|"保存・読み込みの依頼"| mw
+    mw --> api --> dbl --> sqlite
     task --> sqlite
-    app_dir -.->|"使う"| shared_dir
+    pages -.->|"使う"| shared_dir
     api -.->|"使う"| shared_dir
 ```
 
