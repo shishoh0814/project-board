@@ -49,7 +49,7 @@ flowchart LR
 人だけで開発する場合も、ここに書いた決まりはそのまま当てはまります。
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph always["いつも読み込む"]
         claude["CLAUDE.md<br/>コマンド・用語・完了の条件"]
         spec["SPEC.md<br/>仕様の正"]
